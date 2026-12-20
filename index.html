@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fix sutra.</title>
+<meta name="claude:search" content="A joke minimalist homepage for the domain fixsutra.com. It shows a countdown to tomorrow and a counter of how long the visitor has been relaxed, and the Just relax button interrupts the relaxing. It looks calm and clean, like a wellness ad that is actually a joke.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ec;--fg:#2b2a27;--muted:#8a867c;--accent:#5d7a63;--accent-fg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1a;--fg:#ece9e1;--muted:#8d897f;--accent:#8fb197;--accent-fg:#1b1c1a}}
+:root[data-theme="dark"]{--bg:#1b1c1a;--fg:#ece9e1;--muted:#8d897f;--accent:#8fb197;--accent-fg:#1b1c1a}
+html{color-scheme:light dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:400;margin:0 0 .8rem;letter-spacing:.02em}
+.label{font:.75rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:.6rem}
+.time{font:300 clamp(2rem,9vw,3.4rem)/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;margin-bottom:2rem}
+button{font:1rem system-ui,sans-serif;background:var(--accent);color:var(--accent-fg);border:0;border-radius:999px;padding:.9rem 2.4rem;cursor:pointer;margin-top:.5rem;transition:transform .15s}
+button:active{transform:scale(.96)}
+.msg{min-height:1.6em;margin-top:1.4rem;color:var(--muted);font-style:italic}
+.quote{max-width:28rem;min-height:3.2em;margin:0 0 1.8rem;color:var(--muted);font-style:italic;line-height:1.5;opacity:0;transition:opacity .6s}
+.joke{max-width:28rem;min-height:3.2em;margin-top:1rem;line-height:1.5;opacity:0;transition:opacity .8s}
+</style>
+</head>
+<body>
+<h1>Fix sutra.</h1>
+<div class="quote" id="quote"></div>
+<div class="label">Until tomorrow</div>
+<div class="time" id="tomorrow">--:--:--</div>
+<div class="label">Relaxed for</div>
+<div class="time" id="relaxed">00:00:00</div>
+<button id="btn">Just relax</button>
+<div class="msg" id="msg">Doing nothing. As it should be.</div>
+<div class="joke" id="joke"></div>
+<script>
+var pad=function(n){return String(n).padStart(2,"0")};
+var fmt=function(s){s=Math.max(0,Math.floor(s));return pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
+var start=Date.now(),best=0,clicks=0,hold=0;
+var jokes=["How many procrastinators does it take to change a light bulb? Ask me tomorrow.","What do you call a procrastinator who finishes early? A myth.","A procrastinator walks into a bar. Well, he’s planning to. Tomorrow.","Why did the clock lose the relaxing contest? It couldn’t stop running.","Two procrastinators started a club. The first meeting is next week. Every week.","Why did the procrastinator cross the road? He’ll tell you tomorrow.","Why can’t procrastinators count sheep? They keep saying they’ll start tomorrow."];
+var jokeEl=document.getElementById("joke"),jTier=0,jStart=Math.floor(Math.random()*jokes.length);
+var msgEl=document.getElementById("msg");
+var lines=["You interrupted your relaxing by clicking. Starting over.","Relaxing doesn’t require clicking.","You were relaxed. Now you’re not.","Fix tomorrow. Click today.","You’ll relax better tomorrow."];
+function tick(){
+  var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  document.getElementById("tomorrow").textContent=fmt((next-now)/1000);
+  var r=(Date.now()-start)/1000;
+  document.getElementById("relaxed").textContent=fmt(r);
+  if(Date.now()>hold)btnEl.textContent=timeLabel(r);
+  var t=Math.floor(r/120);
+  if(t!==jTier){
+    jTier=t;
+    if(t>=1){jokeEl.textContent="Reward: "+jokes[(jStart+t-1)%jokes.length];jokeEl.style.opacity=1}
+    else{jokeEl.style.opacity=0;jStart++}
+  }
+}
+var btnEl=document.getElementById("btn");
+function labelFor(r){
+  if(r<2)return "Easy, no rush";
+  if(r<5)return "Relax that finger";
+  if(r<15)return "Better, but not there yet";
+  if(r<60)return "Almost a guru";
+  return "Enlightened, yet still clicking";
+}
+function timeLabel(r){
+  if(r<10)return "Just relax";
+  if(r<30)return "Keep relaxing";
+  if(r<60)return "Wow, you’re good at this";
+  if(r<120)return "Are you still there?";
+  if(r<300)return "Absolute legend";
+  return "Fix sutra, friend";
+}
+btnEl.addEventListener("click",function(){
+  var r=(Date.now()-start)/1000;
+  btnEl.textContent=labelFor(r);hold=Date.now()+3000;
+  if(r>best)best=r;
+  clicks++;
+  msgEl.textContent=lines[(clicks-1)%lines.length]+(best>=5?" Record: "+fmt(best)+".":"");
+  start=Date.now();
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    var r=(Date.now()-start)/1000;
+    if(r>best)best=r;
+    start=Date.now();
+    msgEl.textContent="You left the page. Relaxing starts over."+(best>=5?" Record: "+fmt(best)+".":"");
+  }
+});
+var quotes=["Rome wasn’t built in a day. Neither will this be.","Today’s you is busy. Tomorrow’s you is a legend.","Every great journey begins with a single step. Tomorrow.","If it can wait until tomorrow, it has already learned patience.","Rest is productive. Mostly.","Breathe in. Breathe out. Fix later.","A deadline is just a suggestion with a date.","You’re not procrastinating. You’re marinating.","Be the calm in the chaos. The chaos can wait.","Nothing is on fire. Probably.","Big things take time. Starting them takes even more.","You are exactly where you need to be: on the couch."];
+var qi=-1,qEl=document.getElementById("quote");
+var byTime={
+  morning:["Coffee first. Ambition later.","Good morning. Plenty of day left to do it tomorrow.","Morning you made big plans. Evening you will review them.","The early bird gets the worm. The late bird gets more sleep."],
+  day:["Lunch is a productive use of three hours.","Too late to start today, too early to give up.","Afternoon slump: nature’s way of saying fix sutra.","Halfway through the day. Time to stop."],
+  evening:["The day is done. So are you.","Whatever didn’t happen today was meant for tomorrow.","Evenings are for couches, not for fixes.","Sunset: the sky’s way of saying fix sutra."],
+  night:["It’s late. Even your to-do list is asleep.","Sleep now. Fix sutra.","Nothing good gets fixed after midnight.","The best time to fix it is after a very long sleep."]
+};
+var last="";
+function pool(){
+  var h=new Date().getHours();
+  var k=h>=5&&h<11?"morning":h>=11&&h<17?"day":h>=17&&h<22?"evening":"night";
+  return byTime[k].concat(byTime[k],quotes);
+}
+function nextQuote(){
+  var p=pool(),n;do{n=Math.floor(Math.random()*p.length)}while(p[n]===last);
+  last=p[n];
+  qEl.style.opacity=0;
+  setTimeout(function(){qEl.textContent=p[n];qEl.style.opacity=1},600);
+}
+nextQuote();setInterval(nextQuote,9000);
+setInterval(tick,250);tick();
+</script>
+</body>
+</html>
